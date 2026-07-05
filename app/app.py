@@ -206,7 +206,7 @@ if should_predict and complaint_text and len(complaint_text.strip()) > 10:
         st.markdown("###  Category")
         cat = result['category']
         st.markdown(
-            f"<div style='background:#f0f2f6; padding:15px; border-radius:10px; text-align:center;'>"
+            f"<div style='background:#303031; padding:15px; border-radius:10px; text-align:center;'>"
             f"<h2 style='margin:0;'>{cat}</h2>"
             f"<p style='margin:5px 0 0 0; color:#666; font-size:0.9em;'>{get_category_department(cat)}</p>"
             f"</div>",
@@ -218,7 +218,7 @@ if should_predict and complaint_text and len(complaint_text.strip()) > 10:
         urg = result['urgency']
         color = URGENCY_COLORS.get(urg, "#666")
         emoji = URGENCY_EMOJIS.get(urg, "")
-        bg_color = "#f8d7da" if urg == "High" else "#fff3cd" if urg == "Medium" else "#d4edda"
+        bg_color = "#ffc9ce" if urg == "High" else "#fff3cd" if urg == "Medium" else "#d4edda"
         st.markdown(
             f"<div style='background:{bg_color}; padding:15px; border-radius:10px; text-align:center;'>"
             f"<h2 style='margin:0; color:{color};'>{emoji}</h2>"
@@ -232,7 +232,7 @@ if should_predict and complaint_text and len(complaint_text.strip()) > 10:
         st.markdown("### ⏱ Escalation")
         esc = result['escalation']
         st.markdown(
-            f"<div style='background:#f0f2f6; padding:15px; border-radius:10px; text-align:center;'>"
+            f"<div style='background:#303030; padding:15px; border-radius:10px; text-align:center;'>"
             f"<p style='margin:0; font-weight:bold; font-size:1.1em;'>{esc['escalate_to']}</p>"
             f"<p style='margin:5px 0 0 0; color:{color}; font-weight:bold;'>⏰ {esc['timeline']}</p>"
             f"</div>",

@@ -12,7 +12,7 @@ The Public Grievance Urgency Classification System is an NLP-powered ML applicat
 2. **Urgency Level** (High / Medium / Low)
 3. **Escalation Recommendation** (who to contact, timeline, action)
 
-Built using TF-IDF vectorization + Logistic Regression, achieving **95.6% category accuracy** and **99.4% urgency accuracy** on a real-world dataset of 30,132 government grievance records.
+Built using TF-IDF vectorization + Logistic Regression, achieving **95.4% category accuracy** and **87.5% urgency accuracy** on a real-world dataset of 30,132 government grievance records.
 
 ---
 
@@ -76,8 +76,8 @@ An automated system can route complaints to the correct department instantly, fl
 - Average word length
 - Uppercase proportion (SHOUTING indicator)
 - Exclamation & question mark count
-- Urgency keyword matches (URGENT, EMERGENCY, HELP, etc.)
-- Sentiment-like score from keyword density
+- Structural urgency signals from capitalization and punctuation
+- Separate rule-based urgency score from keyword density
 
 ### 4.3 Models
 | Task | Model | Rationale |
@@ -86,7 +86,7 @@ An automated system can route complaints to the correct department instantly, fl
 | Urgency | Logistic Regression (multinomial) | Same architecture, handles imbalanced classes via class_weight='balanced' |
 
 **Why Logistic Regression over Random Forest?**
-- Better F1 on both tasks (LR: 0.9566 vs RF: 0.9294 for category)
+- Better F1 on both tasks (LR: 0.9550 vs RF: 0.9330 for category CV; LR: 0.8756 vs RF: 0.8642 for urgency CV)
 - Faster inference (critical for real-time deployment)
 - More interpretable coefficients
 - Well-calibrated probability estimates
@@ -110,10 +110,10 @@ An automated system can route complaints to the correct department instantly, fl
 
 | Level | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
-| Low | 1.00 | 0.99 | 1.00 | 2,041 |
-| Medium | 1.00 | 1.00 | 1.00 | 2,928 |
-| High | 0.99 | 0.98 | 0.98 | 1,058 |
-| **Weighted Avg** | **0.99** | **0.99** | **0.99** | **6,027** |
+| Low | 0.82 | 0.92 | 0.86 | 2,041 |
+| Medium | 0.94 | 0.84 | 0.89 | 2,928 |
+| High | 0.85 | 0.89 | 0.87 | 1,058 |
+| **Weighted Avg** | **0.88** | **0.88** | **0.88** | **6,027** |
 
 ---
 
@@ -240,7 +240,7 @@ streamlit run app/app.py
 ### 7.1 Key Findings
 1. **TF-IDF with Logistic Regression is highly effective** for grievance text classification. The 3,000 unigram+bigram features capture domain-specific patterns ("no water supply", "power cut hours", "harassment women") exceptionally well.
 2. **Category classification is robust** even with imbalanced data (Water Supply: 258 samples, F1=0.94). The `class_weight='balanced'` parameter handles minority classes effectively.
-3. **Urgency classification achieves near-perfect results** (F1=0.99) because the rule-based urgency labels amplify signal: urgent texts contain explicit markers like "urgently", "immediately", "emergency", and SHOUTING CAPS.
+3. **Urgency classification is useful but not near-perfect** (weighted F1=0.876). The rule-based urgency labels provide a clear signal, but many grievances use ambiguous wording that is harder to separate into Low/Medium/High classes.
 4. **Logistic Regression outperforms Random Forest** on this dataset — contrary to common assumptions. The high-dimensional sparse TF-IDF space favors linear decision boundaries, and LR's explicit probability calibration produces more reliable confidence estimates.
 
 ### 7.2 Confusion Analysis
@@ -271,7 +271,7 @@ streamlit run app/app.py
 
 ## 9. Conclusion
 
-The Public Grievance Urgency Classification System successfully demonstrates that a classical NLP pipeline (TF-IDF + Logistic Regression) can accurately categorize and triage citizen grievances. With **95.6% category accuracy** and **99.4% urgency accuracy**, the system is production-ready for deployment as a first-pass triage tool in government grievance portals, significantly reducing manual effort and improving response times for urgent cases.
+The Public Grievance Urgency Classification System successfully demonstrates that a classical NLP pipeline (TF-IDF + Logistic Regression) can accurately categorize and triage citizen grievances. With **95.4% category accuracy** and **87.5% urgency accuracy**, the system is ready as a capstone prototype for a first-pass triage workflow in government grievance portals, significantly reducing manual effort and improving response times for urgent cases.
 
 The modular architecture allows easy swapping of ML components (upgrade to transformers later), and the escalation matrix provides actionable outputs that officers can act on immediately. The Streamlit demo provides an intuitive interface for stakeholders to test and validate the system.
 

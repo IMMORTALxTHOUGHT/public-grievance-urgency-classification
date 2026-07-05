@@ -16,9 +16,9 @@ Citizens file millions of grievances to government portals. This system automate
 2. **Determines urgency level** (High / Medium / Low)
 3. **Recommends escalation** (who to contact, timeline, action item)
 
-**Accuracy:** Category 95.6% | Urgency 99.4% (Logistic Regression)
+**Accuracy:** Category 95.4% | Urgency 87.5% (Logistic Regression)
 
-> **Note:** Urgency labels are generated from keyword rules, so the urgency model's high accuracy reflects learning those rules rather than independent urgency assessment. See [limitations](#limitations) for details.
+> **Note:** Urgency labels are generated from keyword rules, so the urgency model reflects learning those rules rather than independent urgency assessment. See [limitations](#limitations) for details.
 
 ---
 
@@ -30,11 +30,11 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Train models (or use pre-trained in models/)
-python3 src/train.py
-
-# Launch the Streamlit app
+# Launch the Streamlit app using the included trained models
 streamlit run app/app.py
+
+# Optional: retrain models after preparing data/raw_grievances.csv
+python3 src/train.py
 ```
 
 ---
@@ -75,11 +75,11 @@ Raw Text → Clean → TF-IDF (3K features) → Logistic Regression → Category
 
 **Feature set:**
 - TF-IDF vectorization: 3,000 unigram+bigram features
-- Meta features: text length, word count, uppercase ratio, punctuation count, urgency keyword density
+- Meta features: text length, word count, uppercase ratio, and punctuation counts; the rule-based urgency score uses keyword density
 
 **Models compared:**
-- Logistic Regression (selected — 95.6% cat, 99.4% urg F1)
-- Random Forest (92.9% cat, 97.9% urg F1)
+- Logistic Regression (selected — 95.5% cat F1, 87.6% urg F1)
+- Random Forest (93.3% cat CV F1, 86.4% urg CV F1)
 
 ---
 
@@ -105,6 +105,8 @@ Raw Text → Clean → TF-IDF (3K features) → Logistic Regression → Category
 - **Source:** Government of India Grievance Report (CPGRAMS via Kaggle)
 - **Size:** 30,132 processed records across 8 categories
 - **Classes:** Public Safety (55.9%), Other (13.8%), Road & Transport (12.2%), Housing (6.9%), Healthcare (4.1%), Education (3.5%), Electricity (2.7%), Water Supply (0.9%)
+- **Included files:** `data/sample_grievances.csv` for inspection/testing and trained model files in `models/` for the demo app.
+- **Retraining note:** Full retraining expects `data/raw_grievances.csv`. To rebuild it, place the Kaggle files under `kagglehub/datasets/ayushyajnik/government-of-india-grievance-report/versions/1/` and run `python3 data/build_dataset.py`.
 
 ---
 

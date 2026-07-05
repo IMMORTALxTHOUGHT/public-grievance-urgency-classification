@@ -11,12 +11,12 @@ build/
 venv/
 env/
 
-# Data (raw CSVs are tracked separately, but data/ can be large)
+# Data
 data/*.csv
 !data/sample_*.csv
+kagglehub/
 
-# Models (pickle files)
-models/*.pkl
+# Trained demo models are small and should be committed so the app runs after clone.
 
 # IDE / OS
 .vscode/

@@ -11,12 +11,33 @@ import pandas as pd
 import sys
 from pathlib import Path
 
-DATA_DIR = Path.home() / '.cache' / 'kagglehub' / 'datasets' / 'ayushyajnik' / 'government-of-india-grievance-report' / 'versions' / '1'
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATASET_RELATIVE_PATH = Path('datasets') / 'ayushyajnik' / 'government-of-india-grievance-report' / 'versions' / '1'
+DATA_DIR_CANDIDATES = [
+    PROJECT_ROOT / 'kagglehub' / DATASET_RELATIVE_PATH,
+    Path.home() / '.cache' / 'kagglehub' / DATASET_RELATIVE_PATH,
+]
 OUTPUT_DIR = Path(__file__).resolve().parent
+
+
+def find_data_dir() -> Path:
+    """Return the Kaggle dataset directory from local project cache or user cache."""
+    required_files = ['CategoryCode_Mapping.xlsx', 'no_pii_grievance.json']
+    for candidate in DATA_DIR_CANDIDATES:
+        if all((candidate / filename).exists() for filename in required_files):
+            return candidate
+
+    checked = '\n'.join(f"  - {path}" for path in DATA_DIR_CANDIDATES)
+    raise FileNotFoundError(
+        "Kaggle source files not found. Place CategoryCode_Mapping.xlsx and "
+        "no_pii_grievance.json in one of these directories:\n"
+        f"{checked}"
+    )
 
 def load_category_mapping():
     """Load and build a mapping from any category code to top-level parent."""
-    df_map = pd.read_excel(DATA_DIR / 'CategoryCode_Mapping.xlsx')
+    data_dir = find_data_dir()
+    df_map = pd.read_excel(data_dir / 'CategoryCode_Mapping.xlsx')
     
     # Build parent lookup dict
     parent_lookup = {}
@@ -182,12 +203,15 @@ BROAD_CATEGORY_MAP = {
 }
 
 def main():
+    data_dir = find_data_dir()
+    print(f"Using Kaggle data from: {data_dir}")
+
     print("[1/4] Loading category mapping...")
     code_to_top, top_level = load_category_mapping()
     print(f"  Loaded {len(code_to_top)} category codes, {len(top_level)} top-level categories")
     
     print("[2/4] Loading grievance data...")
-    with open(DATA_DIR / 'no_pii_grievance.json', 'r') as f:
+    with open(data_dir / 'no_pii_grievance.json', 'r') as f:
         grievances = json.load(f)
     print(f"  Total records: {len(grievances)}")
     
