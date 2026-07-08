@@ -78,8 +78,17 @@ REDACTED_PATTERN = re.compile(r'\b[X]+[0-9X]*[X]+\b')  # e.g., X0X7X0X8X5X5
 SPECIAL_CHARS = re.compile(r'[^a-zA-Z\s]')
 MULTI_SPACE = re.compile(r'\s+')
 
-# Model hyperparameters
+# Model hyperparameters — TF-IDF
 TFIDF_MAX_FEATURES = 3000
 TFIDF_NGRAM_RANGE = (1, 2)
 TEST_SIZE = 0.2
 RANDOM_STATE = 42
+
+# Model hyperparameters — DistilBERT
+BERT_MODEL_NAME = "distilbert-base-uncased"
+BERT_MAX_LENGTH = 256
+BERT_BATCH_SIZE = 16
+BERT_EPOCHS = 5
+BERT_LEARNING_RATE = 2e-5
+BERT_WARMUP_RATIO = 0.1
+BERT_MODEL_DIR = "models/bert/"

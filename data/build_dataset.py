@@ -14,6 +14,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATASET_RELATIVE_PATH = Path('datasets') / 'ayushyajnik' / 'government-of-india-grievance-report' / 'versions' / '1'
 DATA_DIR_CANDIDATES = [
+    PROJECT_ROOT / 'dataset',
     PROJECT_ROOT / 'kagglehub' / DATASET_RELATIVE_PATH,
     Path.home() / '.cache' / 'kagglehub' / DATASET_RELATIVE_PATH,
 ]
